@@ -1,7 +1,6 @@
-// ==/// <remarks>==}
-// ==/// Code généré par :  Anthropic. (2026) Claude (version 7 décembre 2026) [Modèle massif de langage].
-// ==/// de langage]. https://claude.ai
-// ==/// </remarks>==}
+/// <remarks>
+/// Code généré par : Google. (2026). Gemini (version du 8 décembre 2026) [Modèle massif de langage]. https://gemini.google.com
+/// </remarks>
 mod recognizer;
 mod vision;
 
@@ -124,33 +123,58 @@ fn update(app: &App, m: &mut Model, update: Update) {
                 };
                 m.smoothed = Some(pos);
                 m.brush = Some(pos);
-                // Pas de dessin pendant qu'un popup est affiché
+
+                // 1. Dessin : index levé et aucun popup actif
                 if p.index_up && m.popup.is_none() {
                     m.stroke.push(pos);
                     m.last_active = Instant::now();
+
+                    // Détection immédiate si le tracé se referme sur lui-même
+                    if m.stroke.len() >= 25 {
+                        let start = m.stroke[0];
+                        if start.distance(pos) < 35.0 {
+                            let pts: Vec<(f64, f64)> = m
+                                .stroke
+                                .iter()
+                                .map(|pt| (pt.x as f64, pt.y as f64))
+                                .collect();
+                            if let Some((name, score)) = m.recognizer.recognize(&pts) {
+                                if score >= m.min_score {
+                                    m.result = Some((name, score, Instant::now()));
+                                    m.stroke.clear();
+                                }
+                            }
+                        }
+                    }
                 }
-                // Geste : il faut le tenir ~6 images (≈0,4 s), puis le popup s'affiche une fois
-                match p.gesture {
-                    Some(g) => {
-                        if m.gesture_cur == Some(g) {
-                            m.gesture_count += 1;
-                        } else {
-                            m.gesture_cur = Some(g);
-                            m.gesture_count = 1;
+
+                // 2. Gestes (émojis) : uniquement lorsqu'aucun tracé n'est en cours
+                if m.stroke.is_empty() {
+                    match p.gesture {
+                        Some(g) => {
+                            if m.gesture_cur == Some(g) {
+                                m.gesture_count += 1;
+                            } else {
+                                m.gesture_cur = Some(g);
+                                m.gesture_count = 1;
+                                m.gesture_latched = false;
+                            }
+                            if m.gesture_count >= 8 && !m.gesture_latched {
+                                m.gesture_latched = true;
+                                m.popup = Some((g, Instant::now()));
+                                m.result = None;
+                            }
+                        }
+                        None => {
+                            m.gesture_cur = None;
+                            m.gesture_count = 0;
                             m.gesture_latched = false;
                         }
-                        if m.gesture_count >= 6 && !m.gesture_latched {
-                            m.gesture_latched = true;
-                            m.popup = Some((g, Instant::now()));
-                            m.stroke.clear(); // on efface le tracé en cours
-                            m.result = None; // et la forme reconnue
-                        }
                     }
-                    None => {
-                        m.gesture_cur = None;
-                        m.gesture_count = 0;
-                        m.gesture_latched = false;
-                    }
+                } else {
+                    m.gesture_cur = None;
+                    m.gesture_count = 0;
+                    m.gesture_latched = false;
                 }
             }
             None => {
@@ -170,8 +194,8 @@ fn update(app: &App, m: &mut Model, update: Update) {
         }
     }
 
-    // Fin du tracé : index baissé depuis plus de 0,6 s
-    if !m.stroke.is_empty() && m.last_active.elapsed().as_secs_f32() > 0.6 {
+    // Fin du tracé ouvert (ex. ligne ou V) : index baissé depuis plus de 1,2 s
+    if !m.stroke.is_empty() && m.last_active.elapsed().as_secs_f32() > 1.2 {
         if m.stroke.len() >= 12 {
             let pts: Vec<(f64, f64)> = m.stroke.iter().map(|p| (p.x as f64, p.y as f64)).collect();
             if let Some((name, score)) = m.recognizer.recognize(&pts) {
