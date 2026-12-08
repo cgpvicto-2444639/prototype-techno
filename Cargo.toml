@@ -1,0 +1,14 @@
+[package]
+name = "hand_draw"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+nannou = "0.19"
+nannou_egui = "0.19"   # doit correspondre à la version de nannou (vérifie sur crates.io)
+nokhwa = { version = "0.10", features = ["input-native"] }
+tract-onnx = "0.21"
+
+[profile.dev]
+opt-level = 3   # l'inférence en debug est beaucoup trop lente
