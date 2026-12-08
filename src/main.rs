@@ -1,3 +1,7 @@
+// ==/// <remarks>==}
+// ==/// Code généré par :  Anthropic. (2026) Claude (version 7 décembre 2026) [Modèle massif de langage].
+// ==/// de langage]. https://claude.ai
+// ==/// </remarks>==}
 mod recognizer;
 mod vision;
 

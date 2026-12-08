@@ -1,4 +1,8 @@
-//! Implémentation de l'algorithme $1 Unistroke Recognizer (Wobbrock et al., 2007).
+// ==/// <remarks>==}
+// ==/// Code généré par :  Anthropic. (2026) Claude (version 7 décembre 2026) [Modèle massif de langage].
+// ==/// de langage]. https://claude.ai
+// ==/// </remarks>==}
+// Implémentation de l'algorithme $1 Unistroke Recognizer (Wobbrock et al., 2007).
 
 #[derive(Clone, Copy, Debug)]
 pub struct P {
@@ -72,12 +76,22 @@ fn scale_uniform(p: &[P], size: f64) -> Vec<P> {
     let miny = p.iter().map(|q| q.y).fold(f64::MAX, f64::min);
     let maxy = p.iter().map(|q| q.y).fold(f64::MIN, f64::max);
     let m = (maxx - minx).max(maxy - miny).max(1e-9);
-    p.iter().map(|q| P { x: q.x * size / m, y: q.y * size / m }).collect()
+    p.iter()
+        .map(|q| P {
+            x: q.x * size / m,
+            y: q.y * size / m,
+        })
+        .collect()
 }
 
 fn translate_to_origin(p: &[P]) -> Vec<P> {
     let c = centroid(p);
-    p.iter().map(|q| P { x: q.x - c.x, y: q.y - c.y }).collect()
+    p.iter()
+        .map(|q| P {
+            x: q.x - c.x,
+            y: q.y - c.y,
+        })
+        .collect()
 }
 
 fn normalize(raw: &[P]) -> Vec<P> {
@@ -107,11 +121,15 @@ fn best_angle_dist(p: &[P], t: &[P]) -> f64 {
     let mut f2 = dist_at(p, t, x2);
     while (b - a).abs() > th {
         if f1 < f2 {
-            b = x2; x2 = x1; f2 = f1;
+            b = x2;
+            x2 = x1;
+            f2 = f1;
             x1 = phi * a + (1.0 - phi) * b;
             f1 = dist_at(p, t, x1);
         } else {
-            a = x1; x1 = x2; f1 = f2;
+            a = x1;
+            x1 = x2;
+            f1 = f2;
             x2 = (1.0 - phi) * a + phi * b;
             f2 = dist_at(p, t, x2);
         }
@@ -126,23 +144,37 @@ pub fn shape_points(name: &str) -> Vec<(f64, f64)> {
         "cercle" => (0..=64)
             .map(|i| {
                 let a = i as f64 / 64.0 * std::f64::consts::TAU;
-                P { x: a.cos(), y: a.sin() }
+                P {
+                    x: a.cos(),
+                    y: a.sin(),
+                }
             })
             .collect(),
         "carré" => vec![(-1., -1.), (1., -1.), (1., 1.), (-1., 1.), (-1., -1.)]
-            .into_iter().map(|(x, y)| P { x, y }).collect(),
+            .into_iter()
+            .map(|(x, y)| P { x, y })
+            .collect(),
         "triangle" => vec![(0., 1.), (1., -1.), (-1., -1.), (0., 1.)]
-            .into_iter().map(|(x, y)| P { x, y }).collect(),
+            .into_iter()
+            .map(|(x, y)| P { x, y })
+            .collect(),
         "ligne" => vec![(-1., 0.), (1., 0.)]
-            .into_iter().map(|(x, y)| P { x, y }).collect(),
+            .into_iter()
+            .map(|(x, y)| P { x, y })
+            .collect(),
         "V" => vec![(-1., 1.), (0., -1.), (1., 1.)]
-            .into_iter().map(|(x, y)| P { x, y }).collect(),
+            .into_iter()
+            .map(|(x, y)| P { x, y })
+            .collect(),
         _ => vec![],
     };
     if verts.len() < 2 {
         return vec![];
     }
-    resample(&verts, N).into_iter().map(|p| (p.x, p.y)).collect()
+    resample(&verts, N)
+        .into_iter()
+        .map(|p| (p.x, p.y))
+        .collect()
 }
 
 pub const SHAPES: [&str; 5] = ["cercle", "carré", "triangle", "ligne", "V"];
@@ -161,7 +193,10 @@ impl Recognizer {
     pub fn new() -> Self {
         let mut templates = Vec::new();
         for &name in SHAPES.iter() {
-            let base: Vec<P> = shape_points(name).into_iter().map(|(x, y)| P { x, y }).collect();
+            let base: Vec<P> = shape_points(name)
+                .into_iter()
+                .map(|(x, y)| P { x, y })
+                .collect();
             let mut variants: Vec<Vec<P>> = Vec::new();
             if CLOSED.contains(&name) {
                 // Formes fermées : l'utilisateur peut commencer n'importe où, dans les deux sens.
@@ -181,7 +216,10 @@ impl Recognizer {
                 variants.push(r);
             }
             for v in variants {
-                templates.push(Template { name, pts: normalize(&v) });
+                templates.push(Template {
+                    name,
+                    pts: normalize(&v),
+                });
             }
         }
         Self { templates }

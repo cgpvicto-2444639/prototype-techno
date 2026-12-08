@@ -1,5 +1,9 @@
-//! Thread de vision : nokhwa (webcam) -> tract (MediaPipe Hand Landmark ONNX) -> pose de la main.
-//! Version 2 : suivi avec recadrage autour de la main (beaucoup plus précis) + caméra 640x480.
+// ==/// <remarks>==}
+// ==/// Code généré par :  Anthropic. (2026) Claude (version 7 décembre 2026) [Modèle massif de langage].
+// ==/// de langage]. https://claude.ai
+// ==/// </remarks>==}
+// Thread de vision : nokhwa (webcam) -> tract (MediaPipe Hand Landmark ONNX) -> pose de la main.
+// Version 2 : suivi avec recadrage autour de la main (beaucoup plus précis) + caméra 640x480.
 
 use anyhow::Result;
 use nokhwa::{
